@@ -1236,6 +1236,13 @@ declare(void)
 	for (k = 0; k < V.nin; k++) {
 		struct sins *I = &V.in[k];
 		struct sid *d = I->res >= 0 ? &V.id[I->res] : NULL;
+		/* what declares below, declares its result */
+		if (d == NULL && (!strcmp(I->op, "OpExtInstImport") ||
+		    !strncmp(I->op, "OpType", 6) || !strncmp(I->op, "OpConstant",
+		    10) || !strncmp(I->op, "OpSpecConstant", 14) || !strcmp(I->op,
+		    "OpUndef") || !strcmp(I->op, "OpVariable") || !strcmp(I->op,
+		    "OpFunction") || !strcmp(I->op, "OpLabel")))
+			die("no result id in \"%s\"", I->text);
 		if (!strcmp(I->op, "OpExtInstImport")) {
 			d->kind = K_EXT;
 			if (I->nop >= 1 && strstr(I->opnd[0], "GLSL.std.450"))

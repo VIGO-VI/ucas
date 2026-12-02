@@ -97,3 +97,10 @@ uint Unorm16To8(uint c) {
     return (c * 255u + 32895u) >> 16u;
 }
 ```
+# a declaration needs the id it declares
+spvsimplify nofile
+```spv
+OpTypeInt 32 0
+%a = OpIAdd %uint %x %y
+OpStore %out %a
+```
