@@ -373,6 +373,16 @@ mem_uniformity(void)
 {
 	int k, i, b, ch = 1, more = 1;
 
+	/*
+	 * idx() gives a name its id where it first meets it, and parse() met
+	 * the results only: an operand that no instruction defines (a
+	 * snippet's input) would get its id in the lookups below, past the
+	 * end of the tables sized here and in mem_cfg.  Each gets it now.
+	 */
+	for (k = 0; k < V.nin; k++)
+		for (i = 0; i < V.in[k].nop; i++)
+			if (V.in[k].opnd[i][0] == '%')
+				idx(V.in[k].opnd[i]);
 	/* everything starts uniform and falls: the greatest fixed point */
 	mem_uni = xmalloc((size_t)V.nid + 1);
 	memset(mem_uni, 1, (size_t)V.nid + 1);
