@@ -909,3 +909,7 @@ range of it:
 range of it:
   [-0.3849001795, 0]   min at x ≈ 0.5773502692, max at x ≈ 0
   grid of 20001 points over [0, 1], extrema refined at critical points
+> diff sin(1, 2) wrt 2 + 2
+calculus2.ucas:156:16: error: sin takes 1 argument
+    diff sin(1, 2) wrt 2 + 2
+                   ^

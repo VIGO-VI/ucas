@@ -151,3 +151,6 @@ image of sin x
 what values does x^2 + 1 take?
 the codomain of cos x
 the set of values of x^3 - x on [0, 1]
+# an error in a command's function ends the whole statement: what follows
+# its keyword (wrt, at, from) is not run as a statement of its own
+diff sin(1, 2) wrt 2 + 2

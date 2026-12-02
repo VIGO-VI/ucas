@@ -13,6 +13,8 @@
 {"id": 7, "ok": false, "cmd": "table", "error": {"code": "bad_request", "message": "max: an integer"}}
 {"id": 8, "ok": false, "cmd": "trig", "error": {"code": "bad_request", "message": "mode: one of simplify|sincos|exp|reduce|product|sum|expand|harmonic|half|weierstrass|inverse|double|all"}}
 {"id": 9, "ok": false, "cmd": "range", "ucas": "range x +", "structured": false, "notes": [], "conditions": [], "checks": [], "files": [], "text": "<json>:1:10: error: expected an expression\n    range x +\n             ^\n", "error": {"code": "parse_error", "message": "expected an expression", "pos": {"line": 1, "col": 10}}}
+{"id": "9-diff", "ok": false, "cmd": "diff", "ucas": "diff x +", "structured": false, "notes": [], "conditions": [], "checks": [], "files": [], "text": "<json>:1:9: error: expected an expression\n    diff x +\n            ^\n", "error": {"code": "parse_error", "message": "expected an expression", "pos": {"line": 1, "col": 9}}}
+{"id": "9-wrt", "ok": false, "cmd": "ucas", "ucas": "diff sin(1, 2) wrt 2 + 2", "structured": false, "notes": [], "conditions": [], "checks": [], "files": [], "text": "<json>:1:16: error: sin takes 1 argument\n    diff sin(1, 2) wrt 2 + 2\n                   ^\n", "error": {"code": "failed", "message": "sin takes 1 argument", "pos": {"line": 1, "col": 16}}}
 {"id": 10, "ok": false, "cmd": null, "error": {"code": "bad_request", "message": "unknown field \"extra\" (a request has id, cmd, args)"}}
 {"id": 11, "ok": false, "cmd": "parse", "error": {"code": "bad_request", "message": "expr: + takes two or more arguments"}}
 {"id": 12, "ok": false, "cmd": "parse", "error": {"code": "bad_request", "message": "expr: unknown op \"nope!\""}}

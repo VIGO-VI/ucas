@@ -60,18 +60,32 @@ c2_find_kw(struct P *p, uint32_t i, uint32_t end, const char *const *list)
 	return end;
 }
 
-/* parse a command function from p->i that must end exactly at end */
+/*
+ * parse a command function from p->i that must end exactly at end.  The
+ * token at end reads as an end of line meanwhile; an error inside puts it
+ * back too, or the statement stays cut there: skip_stmt stops at end and
+ * the rest runs as a statement of its own, and with end the T_EOF the
+ * tokens have no end any more.
+ */
 static struct func *
 c2_func_upto(struct P *p, uint32_t end)
 {
 	uint8_t saved;
 	struct func *f;
+	jmp_buf jsaved;
 
 	if (p->i >= end)
 		fail("expected a function");
 	saved = p->t->kind[end];
+	memcpy(jsaved, fail_jmp, sizeof jsaved);
+	if (setjmp(fail_jmp)) {
+		memcpy(fail_jmp, jsaved, sizeof jsaved);
+		p->t->kind[end] = saved;
+		longjmp(fail_jmp, 1);
+	}
 	p->t->kind[end] = T_NL;
 	f = cmd_func(p);
+	memcpy(fail_jmp, jsaved, sizeof jsaved);
 	p->t->kind[end] = saved;
 	if (p->i != end) {
 		diag_tok = p->i;
@@ -89,6 +103,7 @@ c2_const_upto(struct P *p, uint32_t end)
 	nid v;
 	double d = 0;
 	int neg = 0;
+	jmp_buf jsaved;
 
 	if (p->i >= end)
 		fail("expected a number");
@@ -106,8 +121,15 @@ c2_const_upto(struct P *p, uint32_t end)
 		return neg ? -INFINITY : INFINITY;
 	}
 	saved = p->t->kind[end];
+	memcpy(jsaved, fail_jmp, sizeof jsaved);
+	if (setjmp(fail_jmp)) {	/* as c2_func_upto */
+		memcpy(fail_jmp, jsaved, sizeof jsaved);
+		p->t->kind[end] = saved;
+		longjmp(fail_jmp, 1);
+	}
 	p->t->kind[end] = T_NL;
 	v = cs_const_expr(p);
+	memcpy(fail_jmp, jsaved, sizeof jsaved);
 	p->t->kind[end] = saved;
 	if (p->i != end)
 		fail("expected a number");

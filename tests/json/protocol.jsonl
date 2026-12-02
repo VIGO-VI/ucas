@@ -13,6 +13,8 @@ not json at all
 {"id": 7, "cmd": "table", "args": {"f": "x*x", "max": "three"}}
 {"id": 8, "cmd": "trig", "args": {"f": "sin x", "mode": "sideways"}}
 {"id": 9, "cmd": "range", "args": {"f": "x +"}}
+{"id": "9-diff", "cmd": "diff", "args": {"f": "x +"}}
+{"id": "9-wrt", "cmd": "ucas", "args": {"source": "diff sin(1, 2) wrt 2 + 2"}}
 {"id": 10, "cmd": "range", "args": {"f": "isqrt(x: u4)"}, "extra": 1}
 {"id": 11, "cmd": "parse", "args": {"expr": {"op": "+", "args": [1]}}}
 {"id": 12, "cmd": "parse", "args": {"expr": {"op": "nope!", "args": [1, 2]}}}
