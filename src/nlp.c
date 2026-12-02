@@ -793,10 +793,16 @@ acc_sym(const char *s)
 	return 0;
 }
 
+/*
+ * Is word i the word w?  i is often a look back from wi, at the words a
+ * pattern has just taken; when the pattern took fewer words than the look
+ * back reaches ("differentiate ..." asked whether "implicitly" came two
+ * words before), i is before the sentence: no word is there.
+ */
 static int
 isw(int i, const char *w)
 {
-	return W[i].k == W_WORD && !strcmp(W[i].s, w);
+	return i >= 0 && W[i].k == W_WORD && !strcmp(W[i].s, w);
 }
 
 /* ---- functions known to ucas ---- */
