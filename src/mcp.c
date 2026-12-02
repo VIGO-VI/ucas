@@ -234,6 +234,8 @@ group_of(const char *cmd)
 	int g;
 	size_t n = strlen(cmd);
 
+	if (n == 0)	/* no command's name: found at every p, which stays */
+		return -1;
 	for (g = 0; g < NGROUPS; g++) {
 		const char *p = groups[g].ops;
 		while ((p = strstr(p, cmd)) != NULL) {

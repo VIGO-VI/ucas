@@ -9,6 +9,7 @@
 {"jsonrpc": "2.0", "id": null, "error": {"code": -32600, "message": "batches are not supported"}}
 {"jsonrpc": "2.0", "id": 7, "error": {"code": -32602, "message": "unknown tool \"nope\""}}
 {"jsonrpc": "2.0", "id": 8, "error": {"code": -32602, "message": "calculus needs \"op\", one of: diff grad hessian laplacian jacobian wronskian limit taylor implicit integrate antiderivative closed scheme continuous dsolve"}}
+{"jsonrpc": "2.0", "id": "8-empty-op", "error": {"code": -32602, "message": "calculus needs \"op\", one of: diff grad hessian laplacian jacobian wronskian limit taylor implicit integrate antiderivative closed scheme continuous dsolve"}}
 {"jsonrpc": "2.0", "id": 9, "error": {"code": -32602, "message": "arguments must be an object"}}
 {"jsonrpc": "2.0", "id": 10, "error": {"code": -32602, "message": "tools/call needs a tool name"}}
 {"jsonrpc": "2.0", "id": 11, "result": {"resources": [{"uri": "ucas://state", "name": "state", "mimeType": "application/json", "description": "the session: defined functions, models, bases, assumptions"}, {"uri": "ucas://help", "name": "help", "mimeType": "text/plain", "description": "the ucas command summary"}, {"uri": "ucas://schema", "name": "schema", "mimeType": "application/schema+json", "description": "every command and its arguments as JSON Schema"}]}}
