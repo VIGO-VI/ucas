@@ -1674,7 +1674,7 @@ lower_begin(struct cf_unit *u, struct cf_value *v, int mode, int ub)
 	L.bodylocal = xcalloc(u->S.n + 1, 1);
 	/* parameters and globals have values; an automatic local does not
 	 * until an assignment (or its declaration's initializer) reaches it */
-	for (int s = 0; s <= (int)u->S.n; s++)
+	for (int s = 0; s < (int)u->S.n; s++)
 		L.init[s] = (SU.kind[s] == CS_PARAM || SU.kind[s] == CS_GLOBAL ||
 		    SU.kind[s] == CS_FUNC) ? T1 : F0;
 }

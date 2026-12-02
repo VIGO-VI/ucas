@@ -3249,6 +3249,9 @@ optimised C:
   unsigned char sat(unsigned char a) {
   	return (unsigned char)((uint8_t)(((int64_t)((uint64_t)(((int64_t)(((int64_t)((a)))) < (int64_t)(((int64_t)55ll)) ? (int64_t)(((int64_t)((a)))) : (int64_t)(((int64_t)55ll)))) + (uint64_t)(((int64_t)200ll))))));
   }
+> c lower nofile
+  f(x: i32) = x + 1
+    defined where (no C UB): t1 >= -2147483648 && t1 <= 2147483647 where t1 = i64(x) + 1
 > c optimize cfront/k1.c target pdp11
 error: c: unknown target pdp11 (c targets lists them)
 > c optimize cfront/missing.c
