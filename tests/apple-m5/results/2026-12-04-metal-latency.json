@@ -1,0 +1,182 @@
+{
+ "lat_fadd": {
+  "ns_per_op": 1.2682281913757323,
+  "err_ns": 0.00016368877499333393,
+  "ta_ns": 357041.601,
+  "tb_ns": 689500.012,
+  "tries": 2,
+  "ops": {
+   "lat_fadd": 1
+  },
+  "C": 2,
+  "A": 32,
+  "iters": 4096,
+  "note": "2-chain serial dependency ring, single 32-lane simdgroup",
+  "ratio_to_lat_fadd": 1.0
+ },
+ "lat_fmul": {
+  "ns_per_op": 1.268068759918213,
+  "err_ns": 0.00017745230342322031,
+  "ta_ns": 357000.041,
+  "tb_ns": 689416.658,
+  "tries": 1,
+  "ops": {
+   "lat_fmul": 1
+  },
+  "C": 2,
+  "A": 32,
+  "iters": 4096,
+  "note": "2-chain serial dependency ring, single 32-lane simdgroup",
+  "ratio_to_lat_fadd": 0.9998742880353839
+ },
+ "lat_ffma": {
+  "ns_per_op": 1.2680683135986328,
+  "err_ns": 0.00035510243157339474,
+  "ta_ns": 190958.381,
+  "tb_ns": 357166.631,
+  "tries": 1,
+  "ops": {
+   "lat_ffma": 1
+  },
+  "C": 1,
+  "A": 32,
+  "iters": 4096,
+  "note": "1-chain nonlinear FMA latency, single 32-lane simdgroup",
+  "ratio_to_lat_fadd": 0.9998739361116661
+ },
+ "lat_iadd": {
+  "ns_per_op": 1.2683871765136718,
+  "err_ns": 0.00011923789978030008,
+  "ta_ns": 357124.954,
+  "tb_ns": 689625.042,
+  "tries": 1,
+  "ops": {
+   "lat_iadd": 1
+  },
+  "C": 2,
+  "A": 32,
+  "iters": 4096,
+  "note": "2-chain serial integer add latency, single 32-lane simdgroup",
+  "ratio_to_lat_fadd": 1.0001253600408986
+ },
+ "lat_imul": {
+  "ns_per_op": 3.1698541564941407,
+  "err_ns": 0.000497714241664088,
+  "ta_ns": 850375.043,
+  "tb_ns": 1681333.291,
+  "tries": 1,
+  "ops": {
+   "lat_imul": 1
+  },
+  "C": 2,
+  "A": 32,
+  "iters": 4096,
+  "note": "2-chain serial integer mul latency, single 32-lane simdgroup",
+  "ratio_to_lat_fadd": 2.499435178976417
+ },
+ "lat_fdiv": {
+  "ns_per_op": 5.711237701416015,
+  "err_ns": 0.0006341552734374645,
+  "ta_ns": 194250.024,
+  "tb_ns": 381395.861,
+  "tries": 1,
+  "ops": {
+   "lat_fdiv": 1
+  },
+  "C": 1,
+  "A": 32,
+  "iters": 1024,
+  "note": "1-chain reciprocal divide latency, single 32-lane simdgroup",
+  "ratio_to_lat_fadd": 4.503320254394165
+ },
+ "lat_fsqrt": {
+  "ns_per_op": 5.710599975585937,
+  "err_ns": 0.000634157786396436,
+  "ta_ns": 194250.024,
+  "tb_ns": 381374.964,
+  "tries": 1,
+  "ops": {
+   "lat_fsqrt": 1
+  },
+  "C": 1,
+  "A": 32,
+  "iters": 1024,
+  "note": "1-chain sqrt latency, single 32-lane simdgroup",
+  "ratio_to_lat_fadd": 4.5028174065357005
+ },
+ "lat_exp2": {
+  "ns_per_op": 4.437769256591797,
+  "err_ns": 0.0007106112085740599,
+  "ta_ns": 152083.23,
+  "tb_ns": 297500.053,
+  "tries": 1,
+  "ops": {
+   "lat_exp2": 1
+  },
+  "C": 1,
+  "A": 32,
+  "iters": 1024,
+  "note": "1-chain exp2 latency, single 32-lane simdgroup",
+  "ratio_to_lat_fadd": 3.499188305992355
+ },
+ "lat_hadd": {
+  "ns_per_op": 1.2677507896423341,
+  "err_ns": 0.00015876197814934656,
+  "ta_ns": 357041.718,
+  "tb_ns": 689374.981,
+  "tries": 1,
+  "ops": {
+   "lat_hadd": 1
+  },
+  "C": 2,
+  "A": 32,
+  "iters": 4096,
+  "note": "2-chain serial FP16 add latency, single 32-lane simdgroup",
+  "ratio_to_lat_fadd": 0.9996235679535871
+ },
+ "lat_hfma": {
+  "ns_per_op": 1.2687051391601563,
+  "err_ns": 0.0003179664611816513,
+  "ta_ns": 191124.971,
+  "tb_ns": 357416.691,
+  "tries": 1,
+  "ops": {
+   "lat_hfma": 1
+  },
+  "C": 1,
+  "A": 32,
+  "iters": 4096,
+  "note": "1-chain FP16 FMA latency, single 32-lane simdgroup",
+  "ratio_to_lat_fadd": 1.0003760741069054
+ },
+ "lat_load_l1": {
+  "ns_per_op": 29.937744720458983,
+  "err_ns": 0.0028423954436930625,
+  "ta_ns": 989750.028,
+  "tb_ns": 1970750.047,
+  "tries": 1,
+  "ops": {
+   "lat_load_l1": 1
+  },
+  "C": 1,
+  "A": 32,
+  "iters": 1024,
+  "note": "1 KiB L1-resident pointer chase, single 32-lane simdgroup",
+  "ratio_to_lat_fadd": 23.60596060239246
+ },
+ "lat_load_shared": {
+  "ns_per_op": 29.791515045166012,
+  "err_ns": 0.003178607490426662,
+  "ta_ns": 984666.636,
+  "tb_ns": 1960875.001,
+  "tries": 2,
+  "ops": {
+   "lat_load_shared": 1
+  },
+  "C": 1,
+  "A": 32,
+  "iters": 1024,
+  "note": "1 KiB threadgroup pointer chase (full 256-cycle), single 32-lane simdgroup",
+  "ratio_to_lat_fadd": 23.490658264621256
+ }
+}

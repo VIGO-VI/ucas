@@ -1,0 +1,17 @@
+{
+ "name": "Apple M5",
+ "architecture": "applegpu_g17g",
+ "registry_id": 4294968453,
+ "has_unified_memory": true,
+ "recommended_max_working_set_mb": 18186.2,
+ "max_threadgroup_memory_length": 32768,
+ "max_threads_per_threadgroup": [
+  1024,
+  1024,
+  1024
+ ],
+ "supports_apple7": true,
+ "supports_apple8": true,
+ "supports_apple9": true,
+ "supports_metal3": true
+}

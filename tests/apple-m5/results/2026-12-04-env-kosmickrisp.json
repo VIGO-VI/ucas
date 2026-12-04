@@ -1,0 +1,14 @@
+{
+  "name": "Apple M5",
+  "vendor": 4203,
+  "device_id": 100,
+  "api": "1.4.363",
+  "driver": "KosmicKrisp",
+  "driver_info": "Mesa 26.3.1",
+  "driver_version": "26.3.1",
+  "timestamp_period_ns": 41.6667,
+  "timestamp_valid_bits": 64,
+  "subgroup_size": 32,
+  "queries": {"pipeline_executable_properties": false, "performance_query": false, "calibrated_timestamps": true, "time_domains": "device,clock_monotonic,clock_monotonic_raw"},
+  "limits": {"max_compute_workgroup_invocations": 1024, "max_compute_workgroup_size": [1024, 1024, 1024], "max_compute_workgroup_count": [2147483647, 65535, 65535], "max_compute_shared_memory": 32768, "max_push_constants": 256, "max_uniform_buffer_range": 65536, "max_storage_buffer_range": 4294967295, "max_texel_buffer_elements": 268435456, "max_image_dimension_2d": 32768, "max_sampler_anisotropy": 16, "max_color_attachments": 8, "framebuffer_color_sample_counts": 15}
+}

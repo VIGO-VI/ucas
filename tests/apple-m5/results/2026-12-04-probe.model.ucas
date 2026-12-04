@@ -1,0 +1,117 @@
+# measured on Apple M5 (1.4.2) by tests/gt1030/probe.py, 2026-12-04
+# ucas model.ucas, then `use gt1030_probed`
+model gt1030_probed : gt1030 {
+  # #184 mul16_mad 2.00 +- 0.02 (the masks and the add in the step, as imad has its add)
+  mul16: 2
+  fuse xmad(a: u16, b: u16, c: int) = a * b + c : mul16
+  fuse mul16(a: u16, b: u16) = a * b : mul16
+  # #185 mul32x16_mad 2.00 +- 0.00
+  fuse xmad32(a: int, b: u16, c: int) = a * b + c : 2
+  # #186 fsat_fma 1.00 +- 0.01 against fma_contract 1.00 +- 0.04: -0.00
+  fuse fsat(a: float) = min(max(a, 0.0), 1.0) : 0 on fadd fmul
+  # #156 bfe_builtin 2.05 +- 0.02 less its add
+  bfe: 1
+  # #156 brev 2.04 +- 0.01 less its add
+  brev: 1
+  # #156 mulhi 19.35 +- 0.09 less its add
+  mulhi: 18.375
+  # #156 funnel 4.05 +- 0.08 less its add
+  funnel: 3
+  # #156 byteswap 4.12 +- 0.03 less its add
+  byteperm: 3.125
+  # #156 med3_clamp 4.01 +- 0.03 less its two masks
+  med3: 2
+  # #156 sad4x8 21.63 +- 0.71 less its add
+  sad4x8: 20.625
+  # #115 tex_nearest 8.42 +- 0.12 less its add
+  tex_nearest: 7.375
+  # #117 vulkaninfo on Apple M5; the filter probe sees a weight grid of 12 bits
+  subtexel: 8
+  # #116 tex_within (ulps of the result) not written: the bilinear R8 result is at most 0.00195 (0.498 of an 8-bit step) from the weighted sum at the exact weight, an absolute error; weights on a grid of 12 bits, neither truncated nor to the nearest
+  # #65 a random walk a step: 128 KiB 13.31, 256 KiB 46.33, 512 KiB 125.39, 1024 KiB 161.91, 2048 KiB 177.18, 4096 KiB 422.71, 8192 KiB 628.81, 16384 KiB 902.85; the last footprint below twice the 128 KiB one
+  cache: 131072
+  # #178 vulkaninfo on Apple M5: VkPhysicalDeviceFloatControlsProperties
+  float_controls: rte16 rte32 szinp16 szinp32
+  # #207 a point blended ADD ONE ONE into R32_SFLOAT 256x256: 0.879 ns, 1656.62 fadd steps (no blend 1657.12; a float atomicAdd on the same cells 100.71)
+  rop_blend: 1656.62
+  # measured, with no class or parameter in ucas yet (cost a step over fadd):
+  #   #184, #185 imad_full: 2.00 +- 0.03
+  #   #186 fsat_fma_precise: 16.76 +- 0.25
+  #   #186 fma_precise: 17.26 +- 0.47
+  #   #187 i2f_bits: 3.05 +- 0.07
+  #   #187 i2f_conv: 2.14 +- 0.02
+  #   #188 exp_add_bits: 2.05 +- 0.04
+  #   #188 exp_mul_conv: 4.08 +- 0.02
+  #   #18, #19 u64_udiv_const: 301.41 +- 128.00
+  #   #18, #19 u64_umod_const: 652.92 +- 414.77
+  #   #156 bfe_shift_mask: 2.05 +- 0.08
+  #   #156 rotate_var: 4.04 +- 0.02
+  #   #156 byte_extract: 3.05 +- 0.13
+  #   #156 mulhi_u64: 4.00 +- 0.12
+  #   #156 med3_minmax: 4.01 +- 0.01
+  #   #156 med3_fclamp: 2.09 +- 0.12
+  #   #144 sg_ballot_eq: 2.03 +- 0.03
+  #   #144 sg_ballot_ult: 2.03 +- 0.05
+  #   #144 sg_ballot_slt: 2.03 +- 0.03
+  #   #144 sg_ballot_flt: 2.04 +- 0.04
+  #   #144 sg_any_eq: 2.03 +- 0.09
+  #   #144 sg_all_ult: 2.16 +- 0.06
+  #   #144 sg_allequal: 4.91 +- 0.11
+  #   #145 sg_shuffle_only: 16.79 +- 0.28
+  #   #145 sg_shuffle_xor_only: 1.25 +- 0.03
+  #   #145 sg_broadcast_add: 2.03 +- 0.06
+  #   #145 sg_broadcast_first_add: 3.01 +- 0.00
+  #   #145 sg_rotate_only: 2.27 +- 0.00
+  #   #145 sg_quad_swap_only: 1.25 +- 0.02
+  #   #147 sg_min: 7.12 +- 0.10
+  #   #147 sg_max: 7.32 +- 0.40
+  #   #147 sg_and: 7.12 +- 0.02
+  #   #147 sg_or: 7.26 +- 0.46
+  #   #147 sg_xor: 7.12 +- 0.02
+  #   #147 sg_exclusive_add: 6.10 +- 0.24
+  #   #147 sg_regtab_read: 17.95 +- 0.10
+  #   #147 ubo_tab_read: 5.76 +- 0.01
+  #   #166 ctab1k_random: 9.07 +- 0.22
+  #   #166 ctab1k_seq: 4.67 +- 0.05
+  #   #166 ssbo1k_random: 7.56 +- 0.03
+  #   #166 ssbo1k_seq: 4.70 +- 0.08
+  #   #166 ssbo4k_random: 10.74 +- 0.20
+  #   #166 ssbo4k_seq: 4.84 +- 0.01
+  #   #166 ssbo16k_random: 12.61 +- 0.02
+  #   #166 ssbo16k_seq: 4.80 +- 0.07
+  #   #166 ssbo32k_random: 13.00 +- 0.01
+  #   #166 ssbo32k_seq: 4.80 +- 0.01
+  #   #166 ssbo64k_random: 13.20 +- 0.01
+  #   #166 ssbo64k_seq: 4.82 +- 0.01
+  #   #166 ssbo256k_random: 46.20 +- 0.29
+  #   #166 ssbo256k_seq: 4.76 +- 0.05
+  #   #168 tex_table_r32ui: 30.79 +- 1.56
+  #   #168 ssbo_table_256: 7.04 +- 0.45
+  #   #168 tex_lerp_r8: 23.54 +- 0.20
+  #   #168 ssbo_lerp: 15.28 +- 0.31
+  #   #115, #118, #121 tex_bilinear_ref: 8.31 +- 0.14
+  #   #115 tex_nearest_repeat: 12.98 +- 0.07
+  #   #118 tex_bilinear_r8: 16.09 +- 0.02
+  #   #121 bc4_linear_cached: 18.48 +- 0.02
+  #   #121 bc4_linear_uncached: 835.34 +- 108.60
+  #   #121 bc4_nearest_cached: 16.20 +- 0.01
+  #   #121 bc4_nearest_uncached: 857.80 +- 285.54
+  #   #121 r8_linear_cached: 23.30 +- 0.02
+  #   #121 r8_linear_uncached: 967.07 +- 415.02
+  #   #121 r8_nearest_cached: 16.49 +- 0.01
+  #   #121 r8_nearest_uncached: 1352.15 +- 522.35
+  #   #166 ctab4k_random: 10.53 +- 0.01
+  #   #166 ctab4k_seq: 4.69 +- 0.13
+  #   #166 ctab16k_random: 12.60 +- 0.01
+  #   #166 ctab16k_seq: 4.69 +- 0.01
+  #   #166 ctab32k_random: 13.00 +- 0.01
+  #   #166 ctab32k_seq: 4.68 +- 0.01
+  #   #166 ctab64k_random: 13.20 +- 0.05
+  #   #166 ctab64k_seq: 4.69 +- 0.01
+  #   #166 ctab256k_random: 45.33 +- 0.14
+  #   #166 ctab256k_seq: 5.77 +- 0.01
+  #   #120 setup_binding: -7.8e+05 fadd steps (-393 ns)
+  #   #212 draw_empty: 7.12e+07 fadd steps (3.59e+04 ns)
+  #   #53 dispatch_empty: 2.39e+07 fadd steps (1.2e+04 ns)
+  #   #50 a pixel by imageStore: 33.3 fadd steps; by a draw's export: 36.4
+}

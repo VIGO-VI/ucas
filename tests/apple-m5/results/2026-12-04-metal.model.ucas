@@ -1,0 +1,8 @@
+# measured directly on Apple M5 (applegpu_g17g) via Metal/AIR
+model apple_m5_metal {
+  iadd: 1.02, logic: 0.98, shift: 2.13, imul: 2.04, idiv: 25.89, idivk: 3.59,
+  cmp: 0.11, select: 0.88, minmax: 0.99, bitcnt: 1.02, conv: 1.08,
+  bitcast: 0.00, fadd: 1.00, fmul: 1.00, fdiv: 1.04, fsqrt: 2.00,
+  ftrans: 2.00, fpow: 4.13, load: 3.08, branch: 1.25, diverge: 0.00,
+  barrier: 6.97, atomic_shared: 6.93, atomic_global: 28.73, store: 11.11
+}

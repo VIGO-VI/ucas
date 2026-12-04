@@ -1,0 +1,9 @@
+{
+ "cb_empty_gpu_ns": 125.0,
+ "cb_empty_wall_ns": 12541.0,
+ "compute_single_dispatch_gpu_ns": 1291.7,
+ "compute_pso_switch_plus_dispatch_ns": 649.1,
+ "compute_buf_rebind_plus_dispatch_ns": 636.1,
+ "render_single_draw_gpu_ns": 11000.0,
+ "render_pso_dss_switch_plus_draw_ns": 182.4
+}
