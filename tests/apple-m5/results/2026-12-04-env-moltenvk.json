@@ -1,0 +1,14 @@
+{
+  "name": "Apple M5",
+  "vendor": 4203,
+  "device_id": 453116426,
+  "api": "1.4.357",
+  "driver": "MoltenVK",
+  "driver_info": "1.4.2",
+  "driver_version": "0.2.2210",
+  "timestamp_period_ns": 1,
+  "timestamp_valid_bits": 64,
+  "subgroup_size": 32,
+  "queries": {"pipeline_executable_properties": false, "performance_query": false, "calibrated_timestamps": true, "time_domains": "device,clock_monotonic_raw"},
+  "limits": {"max_compute_workgroup_invocations": 1024, "max_compute_workgroup_size": [1024, 1024, 1024], "max_compute_workgroup_count": [1073741824, 1073741824, 1073741824], "max_compute_shared_memory": 32768, "max_push_constants": 4096, "max_uniform_buffer_range": 4294967295, "max_storage_buffer_range": 4294967295, "max_texel_buffer_elements": 134217728, "max_image_dimension_2d": 32768, "max_sampler_anisotropy": 16, "max_color_attachments": 8, "framebuffer_color_sample_counts": 15}
+}
