@@ -6601,5 +6601,6 @@
    ]
   }
  ],
- "probe": "spv/probe_sm.spv"
+ "probe": "spv/probe_sm.spv",
+ "probe_portable": "spv/probe_sm_portable.spv"
 }

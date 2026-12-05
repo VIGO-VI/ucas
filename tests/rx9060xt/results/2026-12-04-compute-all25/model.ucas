@@ -1,0 +1,11 @@
+# measured on AMD Radeon RX 9060 XT (RADV GFX1200, RDNA4/Navi 44) by tests/rx9060xt/run.py
+# NOTE: median of ALL 25 valid passes (pass1-pass3, pass4_clean-pass25_clean). logic/bitcnt are unresolved form-specific fit artifacts (not general zero-cost); bitcast is ~0/no-op. x_* negative residuals (x_dp4a,x_ballot,x_vote,x_load_bcast,x_load_ubo,x_store_shared) are decomposition artifacts, not physical negative costs. branch/diverge/f64 are high-variance. See report.md.
+# median of 25 repeated compute-corpus passes on the same machine/GPU: pass1, pass2, pass3, pass4_clean, pass5_clean, pass6_clean, pass7_clean, pass8_clean, pass9_clean, pass10_clean, pass11_clean, pass12_clean, pass13_clean, pass14_clean, pass15_clean, pass16_clean, pass17_clean, pass18_clean, pass19_clean, pass20_clean, pass21_clean, pass22_clean, pass23_clean, pass24_clean, pass25_clean; outliers flagged by Tukey 1.5*IQR but NOT dropped (see aggregate-all.json).
+model rx9060xt_measured {
+  iadd: 1.98, logic: 0.05, shift: 2.03, imul: 8.01, idiv: 55.98,
+  idivk: 12.46, cmp: 3.23, select: 0.92, minmax: 2.21, bitcnt: 0.06,
+  conv: 2.33, bitcast: 0.00, fadd: 1.00, fmul: 1.00, fdiv: 6.92,
+  fsqrt: 7.74, ftrans: 7.85, fpow: 8.13, f64: 62.62, load: 7.70,
+  branch: 2.71, diverge: 4.77, barrier: 12.07, atomic_shared: 18.30, atomic_global: 28.96,
+  store: 25.27
+}

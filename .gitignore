@@ -27,3 +27,7 @@ ai_usage_short.inc
 tests/*.snip
 # grown by make snippets
 snippets/*.snip
+# shaderperf 32 MiB clock-dump buffers: fixed-size allocs; processed latency numbers are in results/pass*/results.json.
+tests/rx9060xt/results/**/*.bin
+# python bytecode caches
+__pycache__/
