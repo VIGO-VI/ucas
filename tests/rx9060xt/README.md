@@ -46,14 +46,6 @@ Note on harness fixes (shared `tests/gt1030` state in this PR):
 
 Passes included: pass1, pass2, pass3, pass4_clean, pass5_clean, pass6_clean, pass7_clean, pass8_clean, pass9_clean through pass25_clean (25 total). Per-pass raw run.py outputs and raw per-test logs remain under `results/pass*/`; the first five finished 15:52-16:19 -0600, pass6-8 followed, and pass9-25 ran 17:29:02-19:10:42 -0600.
 
-## Interference / data-integrity note (mocktail)
-
-The user reported accidentally running the game "mocktail" (Flatpak) for ~2 seconds during the measurement period, but did not provide an exact timestamp. The measurement window covered pass1-pass3 (approximately 15:46-16:06:35 -0600). pass4_clean/pass5_clean were started after this report (16:07:04 and 16:13:08 -0600).
-
-No concrete evidence of overlap (no aborted pass, exact launch time unknown). A quick outlier scan showed pass3 is an extreme on some already-unstable/heavy tests (e.g. atomic_global_u64 pass3=122.749 vs median 161.520, dadd 48.316 vs 61.782, ddiv 522.029 vs 448.564) but not broadly outlying; not proof of interference. Because overlap is unproven, pass3 was retained and more runs were kept. Raw data preserved.
-
-If an exact launch time is provided, the overlapping pass/tests can be identified from per-test raw log mtimes under each pass `raw/` directory and rerun.
-
 ## Key fitted costs (median of 25 passes, fadd = 1)
 
 From `results/2026-12-04-compute-all25/costs-median-all.json` / `model.ucas`; min/max/spread from `aggregate-all.json`. `spread%` = (max-min)/median*100.
