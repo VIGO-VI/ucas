@@ -1,0 +1,4 @@
+# measured on the AMD Radeon RX 9060 XT (RADV GFX1200, RDNA4/Navi 44) by tests/rx9060xt/run.py
+model rx9060xt_measured {
+  fadd: 1.00
+}

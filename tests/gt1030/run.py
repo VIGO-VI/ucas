@@ -91,6 +91,8 @@ def throughput(test, d, reft):
         inv = sh[i0]['invocations_per_rep']
         c, a = (reft['chains'], reft['unroll'][0]) if key == 'ref' else (C, A)
         steps = inv * test['iters'] * a * c
+        if not steps:
+            return None
         ba, bb = bin_size(sh[i0]), bin_size(sh[i0 + 1])
         out[key] = dict(ns=(tb - ta) / steps, err=(ea * ea + eb * eb) ** 0.5 / steps, ta=ta, tb=tb, inv=inv,
                         bytes_per_step=(bb - ba) / (a * c) if ba is not None and bb is not None else None,
@@ -119,6 +121,7 @@ def latency(test, out_dir, sp, extra_log):
             return None
         with open(fn, 'rb') as fh:
             w = struct.unpack('<2I', fh.read(8))
+        os.unlink(fn)   # the clock is in clk/results.json; don't leave a 32MiB dump behind
         clk.append(w[1])
     steps = L['iters'] * (L['unroll'][1] - L['unroll'][0]) * L['chains']
     return dict(cycles_per_step=(clk[1] - clk[0]) / steps, clocks=clk)
@@ -136,8 +139,22 @@ def run_all(args, man):
     d = run_sp(sp_cmd(sp, [man['probe']], 2000, ['--size', '65536', '--runs', '3', '--check', '--dump',
                                                  '0.1=' + pdump, '--json', '--quiet']),
                os.path.join(out_dir, 'raw', 'probe.log'))
+    probe = None
     if d is not None and os.path.exists(pdump):
-        res['_probe'] = probe_summary(pdump)
+        probe = probe_summary(pdump)
+        os.unlink(pdump)   # the probe summary is in results.json; the 32MiB dump is not needed
+    if probe is None and man.get('probe_portable'):
+        pdump = os.path.join(out_dir, 'probe_portable.bin')
+        d = run_sp(sp_cmd(sp, [man['probe_portable']], 2000, ['--size', '65536', '--runs', '3', '--check', '--dump',
+                                                             '0.1=' + pdump, '--json', '--quiet']),
+                   os.path.join(out_dir, 'raw', 'probe_portable.log'))
+        if d is not None and os.path.exists(pdump):
+            probe = probe_summary(pdump)
+            os.unlink(pdump)
+            if probe is not None:
+                probe['portable'] = True
+    if probe is not None:
+        res['_probe'] = probe
     for test in man['tests']:
         name = test['name']
         if only and name not in only:
@@ -155,23 +172,37 @@ def run_all(args, man):
         # the compositor shares the GPU: a run whose interval is wide is run again, and
         # the tightest of up to args.tries runs is kept
         best = None
+        degenerate = None
         for attempt in range(args.tries):
             d = run_sp(sp_cmd(sp, shaders, test['iters'], extra, compute), os.path.join(out_dir, 'raw', name + '.log'))
             if d is None:
                 break
             tp = throughput(test, d, rf)
+            if tp is None:
+                degenerate = 'degenerate measurement: zero steps'
+                continue
+            ref_ns = tp['ref']['ns']
+            x_ns = tp['x']['ns']
+            if not ref_ns or not x_ns:
+                degenerate = 'degenerate measurement: ref_ns=%.6g x_ns=%.6g' % (ref_ns, x_ns)
+                continue
             if name == rf['name']:   # its own reference: 1 by definition
-                cost, err = 1.0, tp['x']['err'] / tp['x']['ns']
+                cost, err = 1.0, tp['x']['err'] / abs(x_ns)
             else:
-                cost = tp['x']['ns'] / tp['ref']['ns']
-                err = cost * ((tp['x']['err'] / tp['x']['ns']) ** 2 + (tp['ref']['err'] / tp['ref']['ns']) ** 2) ** 0.5
-            if best is None or err / abs(cost) < best[2] / abs(best[1]):
+                cost = x_ns / ref_ns
+                if not cost:
+                    degenerate = 'degenerate measurement: zero cost (ref_ns=%.6g x_ns=%.6g)' % (ref_ns, x_ns)
+                    continue
+                err = abs(cost) * ((tp['x']['err'] / abs(x_ns)) ** 2 + (tp['ref']['err'] / abs(ref_ns)) ** 2) ** 0.5
+            score = err / abs(cost) if cost else float('inf')
+            if best is None or score < best[2] / abs(best[1]):
                 best = (d, cost, err, tp)
             if err <= args.max_rel_err * abs(cost):
                 break
         if best is None:
-            r['error'] = open(os.path.join(out_dir, 'raw', name + '.log')).read()[-2000:]
-            print('%-24s FAILED (raw/%s.log)' % (name, name), flush=True)
+            logf = os.path.join(out_dir, 'raw', name + '.log')
+            r['error'] = degenerate or (open(logf).read()[-2000:] if os.path.exists(logf) else 'no result')
+            print('%-24s FAILED (%s)' % (name, (degenerate or ('raw/%s.log' % name))), flush=True)
             continue
         d, r['cost'], r['err'], tp = best
         r['tries'] = attempt + 1
@@ -197,6 +228,8 @@ def per_unit(sh, unit):
     n = sh['invocations_per_rep']
     if unit == 'primitive':
         n = (sh.get('pipeline_statistics_per_rep') or {}).get('ia_primitives') or n
+    if not n:
+        return None, None
     return t / n, e / n
 
 
@@ -215,7 +248,10 @@ def run_io(args, man, res):
             if d is not None:
                 for x, sh in zip(g['items'], d['shaders']):
                     ns, err = per_unit(sh, g['unit'])
-                    rows.append(dict(name=x['name'], ns=ns, err=err, stats=sh.get('pipeline_statistics_per_rep')))
+                    if ns is None:
+                        rows.append(dict(name=x['name'], error='degenerate measurement: zero unit count'))
+                    else:
+                        rows.append(dict(name=x['name'], ns=ns, err=err, stats=sh.get('pipeline_statistics_per_rep')))
             else:
                 rows.append(dict(name=g['group'], error=open(log).read()[-600:]))
         else:
@@ -225,8 +261,11 @@ def run_io(args, man, res):
                     rows.append(dict(name=x['name'], error=open(log + '.' + x['name']).read()[-600:]))
                     continue
                 ns, err = per_unit(d['shaders'][0], g['unit'])
-                rows.append(dict(name=x['name'], ns=ns, err=err, clock_mhz=sm_clock(d),
-                                 stats=d['shaders'][0].get('pipeline_statistics_per_rep')))
+                if ns is None:
+                    rows.append(dict(name=x['name'], error='degenerate measurement: zero unit count'))
+                else:
+                    rows.append(dict(name=x['name'], ns=ns, err=err, clock_mhz=sm_clock(d),
+                                     stats=d['shaders'][0].get('pipeline_statistics_per_rep')))
         out[g['group']] = rows
         print('%-16s %s' % (g['group'], '  '.join('%s %.3g' % (r['name'], r['ns']) if 'ns' in r else
                                                   '%s FAILED' % r['name'] for r in rows)), flush=True)
@@ -238,12 +277,15 @@ def probe_summary(path):
     data = open(path, 'rb').read()
     n = len(data) // 32
     recs = [struct.unpack('<8I', data[i * 32:(i + 1) * 32]) for i in range(n)]
-    recs = [r for r in recs if r[2]]          # warps that wrote (SM count is never 0)
+    # warps that wrote: SM count is never 0 on NV; portable probe sets clock delta only
+    recs = [r for r in recs if r[2] or r[7]]
     if not recs:
         return None
     sms = sorted(set(r[0] for r in recs))
     per_sm = {s: sum(1 for r in recs if r[0] == s) for s in sms}
-    return dict(warps=len(recs), sm_count=recs[0][2], warps_per_sm=recs[0][3], sms_used=sms,
+    sm_count = recs[0][2]
+    warps_per_sm = recs[0][3]
+    return dict(warps=len(recs), sm_count=sm_count, warps_per_sm=warps_per_sm, sms_used=sms,
                 warps_on_sm=per_sm, max_warp_slot=max(r[1] for r in recs),
                 loop_clocks_median=sorted(r[7] for r in recs)[len(recs) // 2])
 
@@ -292,13 +334,20 @@ def report(man, res, costs, out_dir):
              % first.get('clock_mhz'))
     pr = res.get('_probe')
     if pr:
-        L.append('Probe: %d warps on SMs %s (gl_SMCountNV %d, gl_WarpsPerSMNV %d, highest warp slot %d).\n'
-                 % (pr['warps'], pr['sms_used'], pr['sm_count'], pr['warps_per_sm'], pr['max_warp_slot']))
+        if pr.get('sm_count'):
+            L.append('Probe: %d warps on SMs %s (gl_SMCountNV %d, gl_WarpsPerSMNV %d, highest warp slot %d).\n'
+                     % (pr['warps'], pr['sms_used'], pr['sm_count'], pr['warps_per_sm'], pr['max_warp_slot']))
+        else:
+            L.append('Probe: %d warps/subgroups, SM count unknown (portable probe), max subgroup slot %d, loop clocks median %d.\n'
+                     % (pr['warps'], pr['max_warp_slot'], pr.get('loop_clocks_median', 0)))
     rr = res.get('fadd', {}).get('tp')
-    if rr and pr and first.get('clock_mhz'):
+    if rr and pr and pr.get('sm_count') and first.get('clock_mhz'):
         ref = rr['ref']
         ipc = 1 / (ref['ns'] * 32 * pr['sm_count'] * first['clock_mhz'] * 1e-3)
         L.append('fadd: %.3f ns a lane-step, %.2f warp instructions a clock an SM (%s).\n' % (ref['ns'], ipc, ARGS.peak))
+    elif rr and pr and first.get('clock_mhz'):
+        ref = rr['ref']
+        L.append('fadd: %.3f ns a lane-step (SM count unknown; IPC not computed).\n' % (ref['ns'],))
     src = costs.get('_from', {})
     L.append('\n## Fitted classes\n\n| class | prelude | measured | from test |\n|---|---:|---:|---|\n')
     for c in CLASSES:

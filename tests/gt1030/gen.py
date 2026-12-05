@@ -538,6 +538,37 @@ void main() {
 }
 '''
 
+PROBE_PORTABLE = r'''#version 460
+#extension GL_ARB_shader_clock : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_EXT_shader_explicit_arithmetic_types_int64 : require
+// Portable probe (no NV_shader_sm_builtins, no realtime clock): one record of 8 uints a
+// subgroup.  sm_id/sm_count/warps_per_sm/realtime are unknown (0); warp_slot is the linear
+// subgroup id within the workgroup.  Same layout as probe_sm so run.py can read both.
+layout(local_size_x = 128) in;
+layout(push_constant) uniform PC { uint iters; uint seed; uint k; uint k2; float kf; float kf2; } pc;
+layout(std430, set = 0, binding = 1) buffer Out { uint data[]; } outb;
+void main() {
+    uint64_t c0 = clockARB();
+    float a = float(gl_GlobalInvocationID.x);
+    for (uint i = 0; i < pc.iters; i++)
+        a = a * pc.kf + pc.kf2;
+    uint64_t c1 = clockARB();
+    if (subgroupElect()) {
+        uint w = gl_WorkGroupID.x * (gl_WorkGroupSize.x / gl_SubgroupSize) + gl_SubgroupID;
+        uint o = w * 8u;
+        outb.data[o + 0u] = 0u; /* sm_id unknown */
+        outb.data[o + 1u] = gl_SubgroupID;
+        outb.data[o + 2u] = 0u; /* sm_count unknown */
+        outb.data[o + 3u] = 0u; /* warps_per_sm unknown */
+        outb.data[o + 4u] = gl_WorkGroupID.x;
+        outb.data[o + 5u] = 0u; /* realtime lo */
+        outb.data[o + 6u] = 0u; /* realtime hi */
+        outb.data[o + 7u] = uint(c1 - c0) + (floatBitsToUint(a) & 0u);
+    }
+}
+'''
+
 
 # ---------------------------------------------------------------------------
 def fill(s, **kw):
@@ -751,6 +782,11 @@ def main():
         fh.write(PROBE)
     files.append((probe, 'spv/probe_sm.spv'))
     man['probe'] = 'spv/probe_sm.spv'
+    probe_portable = os.path.join('src', 'probe_sm_portable.comp')
+    with open(os.path.join(HERE, probe_portable), 'w') as fh:
+        fh.write(PROBE_PORTABLE)
+    files.append((probe_portable, 'spv/probe_sm_portable.spv'))
+    man['probe_portable'] = 'spv/probe_sm_portable.spv'
     with open(os.path.join(HERE, 'manifest.json'), 'w') as fh:
         json.dump(man, fh, indent=1)
         fh.write('\n')
