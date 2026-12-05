@@ -30,7 +30,7 @@ Scope: this is a compute-corpus cost measurement (`alu`/`mem`/`branch` tests), n
 Note on harness fixes (shared `tests/gt1030` state in this PR):
 
 - Safe shared-harness fixes kept in this PR state: `tests/gt1030/run.py` zero-division hardening and the NV-first portable SM probe fallback (`probe_sm_portable` in gt1030 `src`/`spv`/`gen.py`/`manifest.json`, key `probe_portable`).
-- Risky cross-device passthrough-FS injection (a global vert/geom fragment-shader change that can affect other GPUs' numbers): removed from the PR state, preserved as reference patches `tests/rx9060xt/reference-harness-fixes.patch` (full gt1030 diff) and `tests/rx9060xt/reference-passthru-fs-risky.patch` (risky-only delta).
+- Risky cross-device passthrough-FS injection (a global vert/geom fragment-shader change that can affect other GPUs' numbers): removed from the PR state; reference patches are in the private validation gist (https://gist.github.com/VIGO-VI/7f9fb2ee5118fda53a81dc840810bc6d) as `reference-harness-fixes.patch` (full gt1030 diff) and `reference-passthru-fs-risky.patch` (risky-only delta), not in the PR.
 - The RX 9060 XT gfx/probe-smoke vert/geom measurements were produced with that reference fix. Before/after evidence: `results/pass1/raw/vert_*.json` (DCE) vs `results/gfx-full-20261204-170956/`.
 
 - Shaderperf binary (exact, local build path; not portable): `/home/greenstar/.local/share/opencode/worktree/515586/misty-harbor/build/default/snx-shaderperf`
