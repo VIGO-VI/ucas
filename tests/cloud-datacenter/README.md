@@ -43,6 +43,24 @@ Compiled with `gcc -O2 -march=native` (GCC 13.3.0, Ubuntu 24.04) and run 10 time
 | `vfmadd` | 4.00 | 0.50 |
 | `div64` | 6.97 | - |
 
+### Intel Xeon Platinum 8481C (Sapphire Rapids, Family 6 Model 143 Stepping 8, GCP `c3-standard-4`)
+
+- Machine: 4 vCPUs (2 cores x 2 threads), L1d 96 KiB (2 instances), L1i 64 KiB (2 instances), L2 4 MiB (2 instances), L3 105 MiB, AVX-512 (VBMI, VBMI2, VNNI, BITALG, VPOPCNTDQ, BF16, FP16), AMX (BF16, INT8, TILE), GFNI, VAES.
+- `scale`: `0.9007`
+
+| class | latency (cycles) | rthroughput (cycles) |
+|---|---:|---:|
+| `add` | 1.00 | 0.21 |
+| `imul` | 3.00 | 1.00 |
+| `popcnt` | 3.00 | 1.00 |
+| `pext` (`pdep`) | 3.00 | 1.00 |
+| `vpaddd` | 1.00 | 0.33 |
+| `vpshufb` | 1.00 | 0.50 |
+| `vpmulld` | 9.99 | 1.40 |
+| `vaddps` | 2.00 | 0.50 |
+| `vfmadd` | 4.00 | 0.50 |
+| `div64` | 12.00 | - |
+
 ### Intel Xeon Platinum 8581C (Emerald Rapids, Family 6 Model 207 Stepping 2, GCP `c4-standard-4`)
 
 - Machine: 4 vCPUs (2 cores x 2 threads), L1d 96 KiB (2 instances), L1i 64 KiB (2 instances), L2 4 MiB (2 instances), L3 260 MiB, AVX-512 (VBMI, VBMI2, VNNI, BITALG, VPOPCNTDQ, BF16, FP16), AMX (BF16, INT8, TILE), GFNI, VAES.
