@@ -122,7 +122,13 @@ Compiled with `gcc -O2 -march=native` (GCC 13.3.0, Ubuntu 24.04) and run 10 time
 - Results: [t4_measured.json](results/t4_measured.json) and [t4_measured.model.ucas](results/t4_measured.model.ucas).
 - Tensor Core (`wmma_f16_f32`, `m16n16k16`): throughput ratio `16.6893x` `fadd` per `mma_sync`, latency `32.10` SM cycles.
 
-## 3. Environment Limitations Observed
+## 3. GPU (Vulkan `snx-shaderperf`): NVIDIA L4 (Ada Lovelace, AD104, `sm_89`)
+
+- Device: `NVIDIA L4` (GCP `g2-standard-4` Spot VM, Ubuntu 24.04, driver `580.196.07`, Vulkan 1.3).
+- Method: `tests/gt1030/run.py --no-io --runs 6` using `snx-shaderperf` across all 145 compute-kind tests (`alu`/`mem`/`branch`), with `KHR_shader_clock` latency (`lat ... clk`).
+- Raw measurements: [l4_vulkan_compute.txt](results/l4_vulkan_compute.txt) (145 tests: `fadd 1.000 lat 4.1 clk`, `iadd 1.088 lat 5.1 clk`, `ffma 1.499`, `fmad_precise 2.021`, `imul 1.997 lat 4.1 clk`, `udiv 27.746 lat 115.2 clk`, `fdiv 8.337 lat 25.3 clk`, `fsqrt 7.995 lat 17.0 clk`, `dadd 74.361 lat 48.0 clk`, `udot4x8 2.095 lat 10.3 clk`, `load_shared 7.974`, `load_dram 21.041`, `barrier 27.519`).
+
+## 4. Environment Limitations Observed
 
 - **Vulkan (`snx-shaderperf` and `xspe/tools/vkcost`)**: Colab GPU containers expose `/dev/nvidia0`, `/dev/nvidiactl`, and `/dev/nvidia-uvm`, but do not mount `/dev/nvidia-modeset` or `/dev/dri*`. Although `libGLX_nvidia.so.0` and `libvulkan.so.1` are present, `vkCreateInstance` fails with `-9` (`VK_ERROR_INCOMPATIBLE_DRIVER` / `Could not get 'vkCreateInstance' via 'vk_icdGetInstanceProcAddr'`). Vulkan command/shader benchmarks require a VM with full Vulkan ICD access (such as a Compute Engine VM).
 - **Other accelerators**: `A100`, `L4`, `G4`, and TPUs (`V5E1`, `V6E1`) did not allocate during this session (503 / capacity timeout).
