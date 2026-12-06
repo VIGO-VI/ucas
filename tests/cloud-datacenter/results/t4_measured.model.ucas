@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Measured NVIDIA Tesla T4 (Turing, sm_75, 40 SMs) CUDA + WMMA throughput ratios
+// (fadd = 1.0) from tests/cloud-datacenter/t4_bench.cu.
+// Note: Vulkan (snx-shaderperf) could not run in the Colab container because
+// /dev/nvidia-modeset and /dev/dri* are not exposed.
+model t4_measured {
+  fadd: 1.000, fmul: 0.998, fdiv: 11.144, fsqrt: 11.605, ftrans: 4.165, fpow: 77.088,
+  iadd: 0.494, logic: 0.443, shift: 2.044, imul: 1.003, idiv: 17.807, idivk: 4.262,
+  bitcnt: 4.010, select: 0.988, minmax: 1.005,
+  f64: 38.047,
+  dot4x8: 1.006,
+  load_shared: 3.978, barrier: 4.592
+}

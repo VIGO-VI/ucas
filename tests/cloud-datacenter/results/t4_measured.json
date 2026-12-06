@@ -1,0 +1,50 @@
+{
+  "device": {
+    "name": "Tesla T4",
+    "cc": "7.5",
+    "sms": 40,
+    "warp": 32,
+    "clock_khz": 1590000,
+    "mem_clock_khz": 5001000,
+    "bus_bits": 256,
+    "l2_bytes": 4194304,
+    "smem_per_sm_bytes": 65536,
+    "driver": "580.82.07",
+    "cuda": "13.0.88"
+  },
+  "throughput_ratio_fadd1": {
+    "fadd": 0.9967,
+    "fmul": 0.9981,
+    "fma": 0.9990,
+    "fdiv": 11.1436,
+    "fsqrt": 11.6051,
+    "fexp2": 4.1648,
+    "flog2": 27.2711,
+    "fsin": 25.4467,
+    "fpow": 77.0884,
+    "fmin": 1.0053,
+    "iadd": 0.4941,
+    "logic": 0.4426,
+    "shift": 2.0438,
+    "imul": 1.0026,
+    "idiv": 17.8074,
+    "idivk": 4.2619,
+    "bitcnt": 4.0098,
+    "select": 0.9878,
+    "dp4a": 1.0059,
+    "f64_add": 37.9389,
+    "f64_fma": 38.1546,
+    "hfma2": 1.0026,
+    "shared_load": 3.9781,
+    "barrier_256": 4.5917,
+    "wmma_f16_f32": 16.6893
+  },
+  "latency_sm_cycles": {
+    "fadd": 4.07,
+    "fma": 4.15,
+    "fdiv": 48.35,
+    "fsqrt": 42.30,
+    "fexp2": 25.27,
+    "wmma_f16_f32": 32.10
+  }
+}
